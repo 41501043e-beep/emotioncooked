@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>語氣解碼所｜情緒用詞判斷與話語解構實驗室</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: Noto Sans TC 與 Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FAF9F6',
+            card: '#FFFFFF',
+            ink: '#2C3A47',
+            muted: '#64748B',
+            sage: {
+              50: '#F2F6F4',
+              100: '#E2ECE7',
+              200: '#C5D9CF',
+              500: '#5C7C6D',
+              600: '#4A6659',
+              700: '#3B5247',
+            },
+            amberSoft: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              500: '#D97706',
+              700: '#B45309',
+            },
+            coralSoft: {
+              50: '#FFF5F5',
+              100: '#FFE4E2',
+              200: '#FECACA',
+              500: '#E06D63',
+              600: '#C9544A',
+              700: '#9F3A32',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-paper text-ink font-sans antialiased min-h-screen flex flex-col selection:bg-sage-200 selection:text-ink">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-sage-500 text-white flex items-center justify-center shadow-sm">
+          <!-- 簡約心理對話氣泡圖示 -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-ink leading-tight">語氣解碼所</h1>
+          <p class="text-xs text-muted hidden sm:block">情緒用詞判斷與非暴力溝通（NVC）話語解構實驗室</p>
+        </div>
+      </div>
+
+      <!-- 歷史紀錄開關按鈕 -->
+      <button id="toggleHistoryBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium text-ink bg-white border border-stone-200 hover:bg-stone-50 hover:border-stone-300 transition shadow-sm">
+        <svg class="w-4 h-4 text-sage-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>歷史紀錄</span>
+        <span id="historyCountBadge" class="px-1.5 py-0.5 text-xs rounded-full bg-sage-100 text-sage-700 font-semibold">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <!-- 導言區塊 -->
+    <section class="max-w-3xl mx-auto text-center mb-8 sm:mb-10">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-100/80 text-sage-700 text-xs font-medium mb-3">
+        <span>✨ 撥開情緒迷霧，看見真實需求</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-bold text-ink tracking-tight mb-3">
+        這句話是就事論事，還是帶著情緒？
+      </h2>
+      <p class="text-sm sm:text-base text-muted leading-relaxed">
+        貼上讓你感到困惑、委屈或壓力的對話。我們將協助你標記情緒字眼、拆解背後的底層需求與語言陷阱，並提供冷靜重寫與高情商的回應策略。
+      </p>
+    </section>
+
+    <!-- 輸入與設定卡片 -->
+    <section class="max-w-4xl mx-auto bg-card rounded-2xl shadow-sm border border-stone-200/80 p-5 sm:p-7 mb-8">
+      <!-- 情境標籤選擇 -->
+      <div class="mb-5">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2.5">
+          1. 選擇對話情境（輔助語氣判斷）
+        </label>
+        <div id="contextContainer" class="flex flex-wrap gap-2">
+          <!-- 由 JS 動態生成情境按鈕 -->
+        </div>
+      </div>
+
+      <!-- 文字輸入框 -->
+      <div class="mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <label for="inputText" class="block text-xs font-semibold uppercase tracking-wider text-muted">
+            2. 輸入或貼上你想解構的句子
+          </label>
+          <button id="clearInputBtn" type="button" class="text-xs text-muted hover:text-ink transition hidden">
+            清除內容
+          </button>
+        </div>
+        <textarea
+          id="inputText"
+          rows="4"
+          placeholder="例如：「你每次都這樣，根本沒把我放在眼裡，隨便你啦，反正我說什麼你也不會聽。」"
+          class="w-full rounded-xl border border-stone-200 bg-stone-50/50 p-4 text-base text-ink placeholder:text-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage-500/40 focus:border-sage-500 transition resize-y"
+        ></textarea>
+      </div>
+
+      <!-- 快速範例按鈕 -->
+      <div class="mb-6">
+        <span class="block text-xs text-muted mb-2">想先試試看？點選下方常見範例快速體驗：</span>
+        <div id="examplesContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          <!-- 由 JS 動態生成 4 個範例按鈕 -->
+        </div>
+      </div>
+
+      <!-- 送出分析按鈕 -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-stone-100">
+        <p class="text-xs text-muted flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-sage-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>分析紀錄僅儲存在你的瀏覽器本機，保護你的隱私。</span>
+        </p>
+        <button
+          id="analyzeBtn"
+          type="button"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-sage-600 hover:bg-sage-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+          <span>開始解構語氣</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 載入動畫區塊 -->
+    <section id="loadingSection" class="hidden max-w-4xl mx-auto bg-card rounded-2xl border border-stone-200/80 p-10 text-center shadow-sm mb-8">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-sage-50 mb-4 relative">
+        <div class="w-8 h-8 rounded-full border-4 border-sage-200 border-t-sage-600 animate-spin"></div>
+      </div>
+      <h3 class="text-lg font-bold text-ink mb-1">正在深度解碼語氣與情緒結構...</h3>
+      <p id="loadingTip" class="text-sm text-muted">正在拆解客觀事實與隱藏需求，請稍候幾秒鐘</p>
+    </section>
+
+    <!-- 錯誤訊息區塊 -->
+    <section id="errorSection" class="hidden max-w-4xl mx-auto bg-coralSoft-50 rounded-2xl border border-coralSoft-200 p-6 mb-8">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-coralSoft-100 text-coralSoft-600 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-coralSoft-700 mb-1">分析過程中發生一點狀況</h3>
+            <p id="errorMessage" class="text-sm text-coralSoft-700/80">無法取得完整的分析結果，請稍後再試。</p>
+          </div>
+        </div>
+        <button id="retryBtn" type="button" class="px-4 py-2 rounded-xl bg-white border border-coralSoft-200 text-coralSoft-700 text-sm font-semibold hover:bg-coralSoft-100/50 transition shrink-0">
+          重新分析
+        </button>
+      </div>
+    </section>
+
+    <!-- 分析結果區塊 -->
+    <section id="resultSection" class="hidden max-w-4xl mx-auto space-y-6">
+
+      <!-- 1. 總覽與情緒濃度儀表板 -->
+      <div class="bg-card rounded-2xl shadow-sm border border-stone-200/80 p-6 sm:p-7">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="flex-1">
+            <div class="flex flex-wrap items-center gap-2.5 mb-2">
+              <span id="resultContextBadge" class="px-2.5 py-1 rounded-lg bg-stone-100 text-muted text-xs font-medium">一般對話</span>
+              <span id="verdictBadge" class="px-3 py-1 rounded-full text-xs font-bold">判定結果</span>
+            </div>
+            <h3 id="verdictSummary" class="text-lg sm:text-xl font-bold text-ink leading-snug mb-3">
+              <!-- 摘要結論 -->
+            </h3>
+            <!-- 情緒標籤膠囊 -->
+            <div id="emotionTagsContainer" class="flex flex-wrap gap-2">
+              <!-- 動態生成情緒標籤 -->
+            </div>
+          </div>
+
+          <!-- 情緒濃度指數視覺儀表 -->
+          <div class="w-full md:w-64 bg-stone-50/80 rounded-2xl p-4 border border-stone-100 shrink-0">
+            <div class="flex items-end justify-between mb-2">
+              <span class="text-xs font-semibold text-muted uppercase tracking-wider">情緒濃度指數</span>
+              <div class="flex items-baseline gap-0.5">
+                <span id="emotionScoreValue" class="text-3xl font-bold text-ink">0</span>
+                <span class="text-xs text-muted font-medium">/ 100</span>
+              </div>
+            </div>
+            <!-- 儀表條 -->
+            <div class="w-full h-3 bg-stone-200 rounded-full overflow-hidden mb-2">
+              <div id="emotionScoreBar" class="h-full rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-muted">
+              <span>客觀中性</span>
+              <span>中度情緒</span>
+              <span>高度張力</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 逐字標記（Highlighted Analysis） -->
+      <div class="bg-card rounded-2xl shadow-sm border border-stone-200/80 p-6 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-sage-100 text-sage-700 flex items-center justify-center text-sm font-bold">1</span>
+            <h3 class="text-base sm:text-lg font-bold text-ink">逐字標記與語氣顯微鏡</h3>
+          </div>
+          <span class="text-xs text-muted">點擊或將滑鼠移至標記詞彙上，查看解構原因</span>
+        </div>
+
+        <!-- 標記後的原句顯示區 -->
+        <div id="highlightedTextContainer" class="p-5 rounded-xl bg-stone-50/70 border border-stone-100 text-base sm:text-lg leading-loose text-ink mb-4">
+          <!-- 動態生成片段 -->
+        </div>
+
+        <!-- 互動式解說面板（點擊或 hover 標記詞彙時更新，兼顧手機與電腦體驗） -->
+        <div id="segmentDetailBox" class="hidden rounded-xl bg-sage-50/70 border border-sage-200/80 p-4 transition-all">
+          <div class="flex items-center gap-2 mb-1">
+            <span id="segmentDetailCategory" class="px-2 py-0.5 rounded-md text-xs font-bold bg-sage-600 text-white">類別</span>
+            <span id="segmentDetailQuote" class="text-sm font-bold text-ink">「詞彙」</span>
+          </div>
+          <p id="segmentDetailExplanation" class="text-sm text-ink/80 leading-relaxed"></p>
+        </div>
+        <div id="segmentEmptyHint" class="text-xs text-muted italic">
+          提示：若句子中有標記底色的詞彙，點選即可在此展開詳細說明。
+        </div>
+      </div>
+
+      <!-- 3. 四維度話語解構（NVC 架構） -->
+      <div class="bg-card rounded-2xl shadow-sm border border-stone-200/80 p-6 sm:p-7">
+        <div class="flex items-center gap-2 mb-5">
+          <span class="w-7 h-7 rounded-lg bg-sage-100 text-sage-700 flex items-center justify-center text-sm font-bold">2</span>
+          <h3 class="text-base sm:text-lg font-bold text-ink">四維度話語解構（非暴力溝通 NVC 視角）</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 客觀事實 -->
+          <div class="rounded-xl bg-stone-50/80 border border-stone-100 p-5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-lg">🔍</span>
+              <h4 class="text-sm font-bold text-ink">客觀事實（剝除濾鏡後）</h4>
+            </div>
+            <p id="nvcFact" class="text-sm text-ink/85 leading-relaxed"></p>
+          </div>
+
+          <!-- 表面與底層情緒 -->
+          <div class="rounded-xl bg-stone-50/80 border border-stone-100 p-5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-lg">🌊</span>
+              <h4 class="text-sm font-bold text-ink">表面與底層情緒</h4>
+            </div>
+            <p id="nvcEmotion" class="text-sm text-ink/85 leading-relaxed"></p>
+          </div>
+
+          <!-- 核心需求 -->
+          <div class="rounded-xl bg-stone-50/80 border border-stone-100 p-5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-lg">🌱</span>
+              <h4 class="text-sm font-bold text-ink">核心需求（真正想要什麼）</h4>
+            </div>
+            <p id="nvcNeed" class="text-sm text-ink/85 leading-relaxed"></p>
+          </div>
+
+          <!-- 語言陷阱／認知偏誤 -->
+          <div class="rounded-xl bg-stone-50/80 border border-stone-100 p-5">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-lg">⚠️</span>
+              <h4 class="text-sm font-bold text-ink">語言陷阱／認知偏誤</h4>
+            </div>
+            <div id="nvcTraps" class="space-y-2 text-sm text-ink/85">
+              <!-- 動態生成陷阱清單 -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 冷靜翻譯機（客觀重寫） -->
+      <div class="bg-sage-50/70 rounded-2xl shadow-sm border border-sage-200/80 p-6 sm:p-7">
+        <div class="flex items-center justify-between gap-4 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-sage-600 text-white flex items-center justify-center text-sm font-bold">3</span>
+            <h3 class="text-base sm:text-lg font-bold text-sage-700">冷靜翻譯機（非暴力客觀重寫）</h3>
+          </div>
+          <button id="copyCalmBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sage-200 text-sage-700 text-xs font-semibold hover:bg-sage-100 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>複製重寫</span>
+          </button>
+        </div>
+        <p class="text-xs text-sage-700/75 mb-3">如果把這句話拿掉情緒刺點，用理性、誠實且不具攻擊性的方式表達，會是這樣：</p>
+        <blockquote id="calmTranslationText" class="p-4 rounded-xl bg-white border border-sage-200/60 text-base text-ink font-medium leading-relaxed shadow-xs">
+          <!-- 客觀重寫內容 -->
+        </blockquote>
+      </div>
+
+      <!-- 5. 建議回應策略 -->
+      <div class="bg-card rounded-2xl shadow-sm border border-stone-200/80 p-6 sm:p-7">
+        <div class="flex items-center gap-2 mb-5">
+          <span class="w-7 h-7 rounded-lg bg-sage-100 text-sage-700 flex items-center justify-center text-sm font-bold">4</span>
+          <h3 class="text-base sm:text-lg font-bold text-ink">建議回應策略</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- 策略 A：溫和同理版 -->
+          <div class="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-stone-50/40 p-5">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sage-100 text-sage-700 text-xs font-bold">
+                  🌿 溫和同理版
+                </span>
+                <button id="copyEmpatheticBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-stone-200 text-muted hover:text-ink text-xs font-medium transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>複製</span>
+                </button>
+              </div>
+              <p id="responseEmpatheticText" class="text-sm sm:text-base text-ink leading-relaxed mb-4 bg-white p-4 rounded-xl border border-stone-100"></p>
+            </div>
+            <p id="responseEmpatheticTip" class="text-xs text-muted leading-relaxed"></p>
+          </div>
+
+          <!-- 策略 B：設立界線／理性對焦版 -->
+          <div class="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-stone-50/40 p-5">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-200/80 text-slate-700 text-xs font-bold">
+                  🛡️ 設立界線／理性對焦版
+                </span>
+                <button id="copyBoundaryBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-stone-200 text-muted hover:text-ink text-xs font-medium transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>複製</span>
+                </button>
+              </div>
+              <p id="responseBoundaryText" class="text-sm sm:text-base text-ink leading-relaxed mb-4 bg-white p-4 rounded-xl border border-stone-100"></p>
+            </div>
+            <p id="responseBoundaryTip" class="text-xs text-muted leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="border-t border-stone-200/70 py-6 text-center text-xs text-muted mt-12">
+    <p>語氣解碼所｜結合非暴力溝通（NVC）與 AI 語意分析，陪你練習更清醒、溫柔的對話。</p>
+  </footer>
+
+  <!-- 歷史紀錄側邊抽屜 (Drawer) -->
+  <div id="historyOverlay" class="fixed inset-0 bg-ink/30 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+  <aside id="historyDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-paper shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l border-stone-200">
+    <div class="p-5 border-b border-stone-200 bg-white flex items-center justify-between">
+      <div>
+        <h3 class="text-base font-bold text-ink">歷史解構紀錄</h3>
+        <p class="text-xs text-muted">點選任一紀錄即可重新檢視分析結果</p>
+      </div>
+      <button id="closeHistoryBtn" type="button" class="p-2 rounded-xl text-muted hover:text-ink hover:bg-stone-100 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="historyList" class="flex-1 overflow-y-auto p-4 space-y-3">
+      <!-- 動態生成歷史項目 -->
+    </div>
+
+    <div class="p-4 border-t border-stone-200 bg-white">
+      <button id="clearHistoryBtn" type="button" class="w-full py-2.5 rounded-xl border border-stone-200 text-xs font-semibold text-muted hover:text-coralSoft-600 hover:border-coralSoft-200 hover:bg-coralSoft-50 transition">
+        清空所有歷史紀錄
+      </button>
+    </div>
+  </aside>
+
+  <!-- 輕量提示 Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-ink text-white text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+    已複製到剪貼簿
+  </div>
+
+  <script>
+    /**
+     * 語氣解碼所 — 核心應用程式邏輯
+     * 使用 Gemini API (gemini-3-flash-preview) 進行結構化 JSON 語意分析
+     */
+
+    // 1. 狀態與常數設定
+    const CONTEXT_OPTIONS = [
+      { id: '一般對話', label: '💬 一般對話' },
+      { id: '親密關係', label: '💛 親密關係' },
+      { id: '職場溝通', label: '💼 職場溝通' },
+      { id: '家庭親子', label: '🏡 家庭親子' },
+      { id: '網路留言', label: '🌐 網路留言' },
+    ];
+
+    const QUICK_EXAMPLES = [
+      {
+        title: '情緒勒索',
+        context: '親密關係',
+        badgeColor: 'bg-coralSoft-100 text-coralSoft-700',
+        text: '我為你付出這麼多，你連這點小事都不願意配合？如果你真的在乎我，根本不用我開口，隨便你啦，反正我永遠都不是最重要的。'
+      },
+      {
+        title: '職場指責',
+        context: '職場溝通',
+        badgeColor: 'bg-amberSoft-100 text-amberSoft-700',
+        text: '這份簡報你到底有沒有用心看過？每次都要我幫你收拾殘局，這麼簡單的錯誤也能犯，你是第一天出社會嗎？'
+      },
+      {
+        title: '被動攻擊／冷嘲熱諷',
+        context: '一般對話',
+        badgeColor: 'bg-amberSoft-100 text-amberSoft-700',
+        text: '喔，沒關係啊，你忙你的大事業就好，像我這種小人物的約本來就不重要，反正被放鳥我也習慣了。'
+      },
+      {
+        title: '客觀中性對照',
+        context: '職場溝通',
+        badgeColor: 'bg-sage-100 text-sage-700',
+        text: '我剛核對完這季的報表，發現第三頁的數據和原始資料有落差。方便在今天下午三點前一起確認一下嗎？'
+      }
+    ];
+
+    const STORAGE_KEY = 'tone_decoder_history_v1';
+    const apiKey = "AQ.Ab8RN6JiC87ZDb0OkaxlOXnQsXucgrw0eGgZgfBTUJanPEJ7xw";
+
+    let selectedContext = '一般對話';
+    let currentAnalysis = null;
+    let historyItems = [];
+
+    // 2. DOM 元素參照
+    const els = {
+      contextContainer: document.getElementById('contextContainer'),
+      examplesContainer: document.getElementById('examplesContainer'),
+      inputText: document.getElementById('inputText'),
+      clearInputBtn: document.getElementById('clearInputBtn'),
+      analyzeBtn: document.getElementById('analyzeBtn'),
+      loadingSection: document.getElementById('loadingSection'),
+      errorSection: document.getElementById('errorSection'),
+      errorMessage: document.getElementById('errorMessage'),
+      retryBtn: document.getElementById('retryBtn'),
+      resultSection: document.getElementById('resultSection'),
+
+      // 結果欄位
+      resultContextBadge: document.getElementById('resultContextBadge'),
+      verdictBadge: document.getElementById('verdictBadge'),
+      verdictSummary: document.getElementById('verdictSummary'),
+      emotionTagsContainer: document.getElementById('emotionTagsContainer'),
+      emotionScoreValue: document.getElementById('emotionScoreValue'),
+      emotionScoreBar: document.getElementById('emotionScoreBar'),
+      highlightedTextContainer: document.getElementById('highlightedTextContainer'),
+      segmentDetailBox: document.getElementById('segmentDetailBox'),
+      segmentDetailCategory: document.getElementById('segmentDetailCategory'),
+      segmentDetailQuote: document.getElementById('segmentDetailQuote'),
+      segmentDetailExplanation: document.getElementById('segmentDetailExplanation'),
+      segmentEmptyHint: document.getElementById('segmentEmptyHint'),
+      nvcFact: document.getElementById('nvcFact'),
+      nvcEmotion: document.getElementById('nvcEmotion'),
+      nvcNeed: document.getElementById('nvcNeed'),
+      nvcTraps: document.getElementById('nvcTraps'),
+      calmTranslationText: document.getElementById('calmTranslationText'),
+      copyCalmBtn: document.getElementById('copyCalmBtn'),
+      responseEmpatheticText: document.getElementById('responseEmpatheticText'),
+      responseEmpatheticTip: document.getElementById('responseEmpatheticTip'),
+      copyEmpatheticBtn: document.getElementById('copyEmpatheticBtn'),
+      responseBoundaryText: document.getElementById('responseBoundaryText'),
+      responseBoundaryTip: document.getElementById('responseBoundaryTip'),
+      copyBoundaryBtn: document.getElementById('copyBoundaryBtn'),
+
+      // 歷史紀錄抽屜
+      toggleHistoryBtn: document.getElementById('toggleHistoryBtn'),
+      historyCountBadge: document.getElementById('historyCountBadge'),
+      historyOverlay: document.getElementById('historyOverlay'),
+      historyDrawer: document.getElementById('historyDrawer'),
+      closeHistoryBtn: document.getElementById('closeHistoryBtn'),
+      historyList: document.getElementById('historyList'),
+      clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+      toast: document.getElementById('toast'),
+    };
+
+    // 3. 初始化函式
+    function init() {
+      renderContextButtons();
+      renderExampleButtons();
+      loadHistory();
+      bindEvents();
+    }
+
+    // 渲染情境標籤按鈕
+    function renderContextButtons() {
+      els.contextContainer.innerHTML = '';
+      CONTEXT_OPTIONS.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = opt.id === selectedContext;
+        btn.className = `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition border ${
+          isActive
+            ? 'bg-sage-600 text-white border-sage-600 shadow-xs'
+            : 'bg-white text-ink border-stone-200 hover:bg-stone-50 hover:border-stone-300'
+        }`;
+        btn.textContent = opt.label;
+        btn.addEventListener('click', () => {
+          selectedContext = opt.id;
+          renderContextButtons();
+        });
+        els.contextContainer.appendChild(btn);
+      });
+    }
+
+    // 渲染快速範例按鈕
+    function renderExampleButtons() {
+      els.examplesContainer.innerHTML = '';
+      QUICK_EXAMPLES.forEach(ex => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'text-left p-3 rounded-xl border border-stone-200/90 bg-stone-50/50 hover:bg-white hover:border-sage-400 hover:shadow-xs transition group flex flex-col justify-between gap-1.5';
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${ex.badgeColor}">${ex.title}</span>
+            <span class="text-[11px] text-muted">${ex.context}</span>
+          </div>
+          <p class="text-xs text-ink/80 line-clamp-2 group-hover:text-ink transition">${ex.text}</p>
+        `;
+        btn.addEventListener('click', () => {
+          els.inputText.value = ex.text;
+          selectedContext = ex.context;
+          renderContextButtons();
+          toggleClearBtn();
+          els.inputText.focus();
+          showToast(`已載入「${ex.title}」範例`);
+        });
+        els.examplesContainer.appendChild(btn);
+      });
+    }
+
+    // 綁定事件
+    function bindEvents() {
+      els.inputText.addEventListener('input', toggleClearBtn);
+
+      els.clearInputBtn.addEventListener('click', () => {
+        els.inputText.value = '';
+        toggleClearBtn();
+        els.inputText.focus();
+      });
+
+      els.analyzeBtn.addEventListener('click', handleAnalyze);
+      els.retryBtn.addEventListener('click', handleAnalyze);
+
+      // 複製按鈕
+      els.copyCalmBtn.addEventListener('click', () => {
+        if (currentAnalysis?.calmTranslation) copyToClipboard(currentAnalysis.calmTranslation);
+      });
+      els.copyEmpatheticBtn.addEventListener('click', () => {
+        if (currentAnalysis?.suggestedResponses?.empathetic?.text) {
+          copyToClipboard(currentAnalysis.suggestedResponses.empathetic.text);
+        }
+      });
+      els.copyBoundaryBtn.addEventListener('click', () => {
+        if (currentAnalysis?.suggestedResponses?.boundary?.text) {
+          copyToClipboard(currentAnalysis.suggestedResponses.boundary.text);
+        }
+      });
+
+      // 歷史抽屜開關
+      els.toggleHistoryBtn.addEventListener('click', openHistoryDrawer);
+      els.closeHistoryBtn.addEventListener('click', closeHistoryDrawer);
+      els.historyOverlay.addEventListener('click', closeHistoryDrawer);
+      els.clearHistoryBtn.addEventListener('click', clearAllHistory);
+    }
+
+    function toggleClearBtn() {
+      if (els.inputText.value.trim().length > 0) {
+        els.clearInputBtn.classList.remove('hidden');
+      } else {
+        els.clearInputBtn.classList.add('hidden');
+      }
+    }
+
+    // 4. Gemini API 呼叫與指數退避重試機制
+    async function fetchWithRetry(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, options);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return await response.json();
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+          await new Promise(resolve => setTimeout(resolve, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    // 執行語意分析
+    async function handleAnalyze() {
+      const text = els.inputText.value.trim();
+      if (!text) {
+        showToast('請先輸入或貼上一段想分析的文字');
+        els.inputText.focus();
+        return;
+      }
+
+      // 切換 UI 狀態為載入中
+      els.analyzeBtn.disabled = true;
+      els.errorSection.classList.add('hidden');
+      els.resultSection.classList.add('hidden');
+      els.loadingSection.classList.remove('hidden');
+
+      const systemPrompt = `你是一位專業的繁體中文心理諮商師、非暴力溝通（NVC）專家與語意分析師。
+你的任務是協助使用者客觀判斷一段文字是否包含情緒用詞，並將話語深度解構。
+請嚴格遵守以下原則：
+1. 全程使用自然、溫和、具同理心且客觀的「繁體中文（台灣用語）」。
+2. 在 segments 陣列中，必須完整覆蓋使用者的原始輸入文字（將所有 segment.text 拼接起來應還原原句，不要漏字）。將包含情緒字眼、絕對化用詞（如「每次都」、「從來不」、「永遠」）、指責、諷刺或情緒勒索的片段標記為 isEmotional: true，並說明原因；一般中性字句標記為 isEmotional: false。
+3. 若原句本身就是客觀中性的溝通，請給予較低的情緒濃度分數（例如 0-20），並在語言陷阱中說明「未偵測到明顯語言陷阱」，給予正面肯定。
+4. 務必輸出完全符合 JSON Schema 的結構化資料。`;
+
+      const userPrompt = `對話情境：${selectedContext}
+需要分析的文字：
+「${text}」`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              emotionScore: {
+                type: "INTEGER",
+                description: "情緒濃度指數，範圍 0 到 100。0-25為客觀中性，26-50為輕微情緒化，51-75為明顯情緒用詞，76-100為高度情緒化或具攻擊性。"
+              },
+              verdict: {
+                type: "STRING",
+                description: "簡短判定標籤，例如：客觀中性、輕微情緒化、明顯情緒用詞、高度情緒化／攻擊性。"
+              },
+              verdictSummary: {
+                type: "STRING",
+                description: "一句話精準總結這段話的語氣特徵與核心問題。"
+              },
+              emotionTags: {
+                type: "ARRAY",
+                items: { type: "STRING" },
+                description: "2到4個情緒關鍵字標籤，例如：委屈、指責、焦慮、冷嘲熱諷、平和客觀。"
+              },
+              segments: {
+                type: "ARRAY",
+                description: "將原句依序拆分為片段，拼接後須還原原句。",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    text: { type: "STRING" },
+                    isEmotional: { type: "BOOLEAN" },
+                    category: { type: "STRING", description: "若 isEmotional 為 true，填入類別如：絕對化用詞、指責性詞彙、情緒勒索、諷刺語氣、情緒字眼；否則填空字串。" },
+                    explanation: { type: "STRING", description: "若 isEmotional 為 true，簡短說明為何這段詞彙帶有情緒或造成壓力；否則填空字串。" }
+                  },
+                  required: ["text", "isEmotional", "category", "explanation"]
+                }
+              },
+              deconstruction: {
+                type: "OBJECT",
+                properties: {
+                  objectiveFact: { type: "STRING", description: "剝除情緒濾鏡後，實際發生的客觀事實是什麼。" },
+                  surfaceAndUnderlyingEmotion: { type: "STRING", description: "對方表面表現出的情緒，以及背後可能隱藏的真實感受（如恐懼、無助、害怕不被重視）。" },
+                  coreNeed: { type: "STRING", description: "對方真正希望得到的核心需求是什麼。" },
+                  languageTraps: {
+                    type: "ARRAY",
+                    items: {
+                      type: "OBJECT",
+                      properties: {
+                        name: { type: "STRING", description: "修辭模式或認知偏誤名稱，例如：以偏概全、情緒勒索、被動攻擊、人身攻擊、讀心術。" },
+                        description: { type: "STRING", description: "簡短說明原句如何體現這個模式。" }
+                      },
+                      required: ["name", "description"]
+                    }
+                  }
+                },
+                required: ["objectiveFact", "surfaceAndUnderlyingEmotion", "coreNeed", "languageTraps"]
+              },
+              calmTranslation: {
+                type: "STRING",
+                description: "冷靜翻譯機：將原句重寫為理性、中性、非暴力的表達方式。"
+              },
+              suggestedResponses: {
+                type: "OBJECT",
+                properties: {
+                  empathetic: {
+                    type: "OBJECT",
+                    properties: {
+                      text: { type: "STRING", description: "溫和同理版的實用回應範例。" },
+                      tip: { type: "STRING", description: "一句話說明這個回應的溝通效果與適用時機。" }
+                    },
+                    required: ["text", "tip"]
+                  },
+                  boundary: {
+                    type: "OBJECT",
+                    properties: {
+                      text: { type: "STRING", description: "設立界線／理性對焦版的實用回應範例。" },
+                      tip: { type: "STRING", description: "一句話說明這個回應的溝通效果與適用時機。" }
+                    },
+                    required: ["text", "tip"]
+                  }
+                },
+                required: ["empathetic", "boundary"]
+              }
+            },
+            required: [
+              "emotionScore",
+              "verdict",
+              "verdictSummary",
+              "emotionTags",
+              "segments",
+              "deconstruction",
+              "calmTranslation",
+              "suggestedResponses"
+            ]
+          }
+        }
+      };
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      try {
+        const result = await fetchWithRetry(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new Error('模型未回傳有效內容，請重試。');
+        }
+
+        const parsedData = JSON.parse(rawText);
+        // 封裝完整紀錄物件
+        const record = {
+          id: Date.now().toString(),
+          timestamp: new Date().toISOString(),
+          context: selectedContext,
+          originalText: text,
+          ...parsedData
+        };
+
+        currentAnalysis = record;
+        saveToHistory(record);
+        renderAnalysisResult(record);
+
+        els.loadingSection.classList.add('hidden');
+        els.resultSection.classList.remove('hidden');
+        els.resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      } catch (error) {
+        els.loadingSection.classList.add('hidden');
+        els.errorMessage.textContent = '無法完成語氣解構（可能是網路連線不穩、API 金鑰無效或回傳格式異常），請點擊「重新分析」再試一次。';
+        els.errorSection.classList.remove('hidden');
+      } finally {
+        els.analyzeBtn.disabled = false;
+      }
+    }
+
+    // 5. 渲染分析結果介面
+    function renderAnalysisResult(data) {
+      const score = Math.max(0, Math.min(100, Number(data.emotionScore) || 0));
+
+      // 決定情緒強度配色（綠 / 琥珀黃 / 柔和珊瑚紅）
+      let levelStyle = {
+        badge: 'bg-sage-100 text-sage-700',
+        bar: 'bg-sage-500',
+        scoreText: 'text-sage-700',
+        highlightBg: 'bg-sage-100 text-sage-800 border-sage-300'
+      };
+      if (score >= 65) {
+        levelStyle = {
+          badge: 'bg-coralSoft-100 text-coralSoft-700',
+          bar: 'bg-coralSoft-500',
+          scoreText: 'text-coralSoft-600',
+          highlightBg: 'bg-coralSoft-100/90 text-coralSoft-700 border-coralSoft-300'
+        };
+      } else if (score >= 30) {
+        levelStyle = {
+          badge: 'bg-amberSoft-100 text-amberSoft-700',
+          bar: 'bg-amberSoft-500',
+          scoreText: 'text-amberSoft-700',
+          highlightBg: 'bg-amberSoft-100/90 text-amberSoft-700 border-amberSoft-300'
+        };
+      }
+
+      // 1. 總覽與儀表板
+      els.resultContextBadge.textContent = data.context || '一般對話';
+      els.verdictBadge.className = `px-3 py-1 rounded-full text-xs font-bold ${levelStyle.badge}`;
+      els.verdictBadge.textContent = data.verdict || '分析完成';
+      els.verdictSummary.textContent = data.verdictSummary || '';
+
+      els.emotionScoreValue.textContent = score;
+      els.emotionScoreValue.className = `text-3xl font-bold ${levelStyle.scoreText}`;
+      els.emotionScoreBar.className = `h-full rounded-full transition-all duration-700 ease-out ${levelStyle.bar}`;
+      // 使用 requestAnimationFrame 讓進度條動畫順暢觸發
+      els.emotionScoreBar.style.width = '0%';
+      requestAnimationFrame(() => {
+        els.emotionScoreBar.style.width = `${score}%`;
+      });
+
+      // 情緒標籤膠囊
+      els.emotionTagsContainer.innerHTML = '';
+      (data.emotionTags || []).forEach(tag => {
+        const span = document.createElement('span');
+        span.className = 'px-2.5 py-1 rounded-full bg-stone-100 text-ink/80 text-xs font-medium border border-stone-200/70';
+        span.textContent = `# ${tag}`;
+        els.emotionTagsContainer.appendChild(span);
+      });
+
+      // 2. 逐字標記（Highlighted Analysis）
+      els.highlightedTextContainer.innerHTML = '';
+      els.segmentDetailBox.classList.add('hidden');
+      let hasEmotionalSegment = false;
+      let firstEmotionalSegment = null;
+
+      (data.segments || []).forEach(seg => {
+        if (seg.isEmotional) {
+          hasEmotionalSegment = true;
+          if (!firstEmotionalSegment) firstEmotionalSegment = seg;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `inline mx-0.5 px-1.5 py-0.5 rounded-md border-b-2 font-medium cursor-pointer transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-sage-400 ${levelStyle.highlightBg}`;
+          btn.textContent = seg.text;
+
+          const showDetail = () => {
+            els.segmentEmptyHint.classList.add('hidden');
+            els.segmentDetailBox.classList.remove('hidden');
+            els.segmentDetailCategory.textContent = seg.category || '情緒用詞';
+            els.segmentDetailQuote.textContent = `「${seg.text}」`;
+            els.segmentDetailExplanation.textContent = seg.explanation || '此處用詞帶有明顯情緒張力。';
+          };
+
+          btn.addEventListener('click', showDetail);
+          btn.addEventListener('mouseenter', showDetail);
+          els.highlightedTextContainer.appendChild(btn);
+        } else {
+          const span = document.createElement('span');
+          span.textContent = seg.text;
+          els.highlightedTextContainer.appendChild(span);
+        }
+      });
+
+      if (hasEmotionalSegment && firstEmotionalSegment) {
+        // 預設顯示第一個情緒標記的解說，讓使用者立刻看懂互動方式
+        els.segmentEmptyHint.classList.add('hidden');
+        els.segmentDetailBox.classList.remove('hidden');
+        els.segmentDetailCategory.textContent = firstEmotionalSegment.category || '情緒用詞';
+        els.segmentDetailQuote.textContent = `「${firstEmotionalSegment.text}」`;
+        els.segmentDetailExplanation.textContent = firstEmotionalSegment.explanation || '';
+      } else {
+        els.segmentEmptyHint.classList.remove('hidden');
+        els.segmentEmptyHint.textContent = '這段文字語氣平和客觀，未偵測到明顯的情緒字眼或攻擊性詞彙。';
+      }
+
+      // 3. 四維度話語解構
+      const dec = data.deconstruction || {};
+      els.nvcFact.textContent = dec.objectiveFact || '—';
+      els.nvcEmotion.textContent = dec.surfaceAndUnderlyingEmotion || '—';
+      els.nvcNeed.textContent = dec.coreNeed || '—';
+
+      els.nvcTraps.innerHTML = '';
+      if (dec.languageTraps && dec.languageTraps.length > 0) {
+        dec.languageTraps.forEach(trap => {
+          const div = document.createElement('div');
+          div.className = 'p-2.5 rounded-lg bg-white border border-stone-200/70';
+          div.innerHTML = `
+            <span class="font-bold text-ink text-xs block mb-0.5">${escapeHtml(trap.name)}</span>
+            <span class="text-xs text-muted leading-relaxed">${escapeHtml(trap.description)}</span>
+          `;
+          els.nvcTraps.appendChild(div);
+        });
+      } else {
+        els.nvcTraps.innerHTML = '<p class="text-xs text-muted">未偵測到明顯的語言陷阱或認知偏誤。</p>';
+      }
+
+      // 4. 冷靜翻譯機
+      els.calmTranslationText.textContent = data.calmTranslation || '';
+
+      // 5. 建議回應策略
+      const resp = data.suggestedResponses || {};
+      els.responseEmpatheticText.textContent = resp.empathetic?.text || '';
+      els.responseEmpatheticTip.textContent = resp.empathetic?.tip ? `💡 ${resp.empathetic.tip}` : '';
+
+      els.responseBoundaryText.textContent = resp.boundary?.text || '';
+      els.responseBoundaryTip.textContent = resp.boundary?.tip ? `💡 ${resp.boundary.tip}` : '';
+    }
+
+    // 6. 歷史紀錄管理 (localStorage)
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        historyItems = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        historyItems = [];
+      }
+      renderHistoryList();
+    }
+
+    function saveToHistory(record) {
+      historyItems.unshift(record);
+      if (historyItems.length > 30) {
+        historyItems = historyItems.slice(0, 30);
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(historyItems));
+      } catch (e) {
+        // 忽略容量限制錯誤
+      }
+      renderHistoryList();
+    }
+
+    function renderHistoryList() {
+      els.historyCountBadge.textContent = historyItems.length;
+      els.historyList.innerHTML = '';
+
+      if (historyItems.length === 0) {
+        els.historyList.innerHTML = `
+          <div class="text-center py-12 px-4">
+            <p class="text-sm text-muted mb-1">目前還沒有解構紀錄</p>
+            <p class="text-xs text-stone-400">完成分析後，紀錄會自動儲存在這裡</p>
+          </div>
+        `;
+        return;
+      }
+
+      historyItems.forEach(item => {
+        const score = Number(item.emotionScore) || 0;
+        const scoreColor = score >= 65 ? 'text-coralSoft-600 bg-coralSoft-50' : score >= 30 ? 'text-amberSoft-700 bg-amberSoft-50' : 'text-sage-700 bg-sage-50';
+        const dateStr = new Date(item.timestamp).toLocaleString('zh-TW', {
+          month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'w-full text-left p-4 rounded-xl bg-white border border-stone-200/80 hover:border-sage-400 hover:shadow-xs transition block';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-[11px] font-medium text-muted">${escapeHtml(item.context)} · ${dateStr}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${scoreColor}">${score} 分</span>
+          </div>
+          <p class="text-sm text-ink line-clamp-2 mb-1.5 font-medium">${escapeHtml(item.originalText)}</p>
+          <span class="text-xs text-muted">${escapeHtml(item.verdict)}</span>
+        `;
+        card.addEventListener('click', () => {
+          currentAnalysis = item;
+          els.inputText.value = item.originalText;
+          selectedContext = item.context || '一般對話';
+          renderContextButtons();
+          toggleClearBtn();
+          renderAnalysisResult(item);
+          els.errorSection.classList.add('hidden');
+          els.resultSection.classList.remove('hidden');
+          closeHistoryDrawer();
+          els.resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        els.historyList.appendChild(card);
+      });
+    }
+
+    function clearAllHistory() {
+      historyItems = [];
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      renderHistoryList();
+      showToast('已清空所有歷史紀錄');
+    }
+
+    function openHistoryDrawer() {
+      els.historyOverlay.classList.remove('hidden');
+      els.historyDrawer.classList.remove('translate-x-full');
+    }
+
+    function closeHistoryDrawer() {
+      els.historyOverlay.classList.add('hidden');
+      els.historyDrawer.classList.add('translate-x-full');
+    }
+
+    // 7. 工具函式（複製與 Toast）
+    function copyToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製到剪貼簿');
+      } catch (err) {
+        showToast('複製失敗，請手動選取複製');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // 啟動應用程式
+    init();
+  </script>
+</body>
+</html>
